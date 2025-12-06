@@ -1,0 +1,43 @@
+version: '3.9'
+
+services:
+  ollama:
+    image: ollama/ollama:0.3.12
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+  time-server:
+    build: ./time-server
+    container_name: time-server
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  weather-server:
+    build: ./weather-server
+    container_name: weather-server
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  mcp-server:
+    build: ./mcp-server
+    container_name: mcp-server
+    depends_on:
+      - ollama
+      - time-server
+      - weather-server
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      TIME_URL: http://time-server:8001
+      WEATHER_URL: http://weather-server:8002
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  ollama_models:

@@ -1,0 +1,4 @@
+# weather-server/requirements.txt
+fastapi
+uvicorn
+requests
